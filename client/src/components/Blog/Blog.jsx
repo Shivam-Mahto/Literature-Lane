@@ -6,6 +6,7 @@ import SendIcon from "@mui/icons-material/Send";
 import CommentBox from "../Comment/CommentBox";
 import Divider from "@mui/material/Divider";
 import CommentSection from "../Comment/CommentSection";
+import BlogUserInfo from "./BlogUserInfo";
 
 function Blog() {
   const title =
@@ -544,20 +545,7 @@ function Blog() {
         <div className="w-[80vw] min-h-[50vh] h-max flex flex-col gap-8 p-4">
           <h1 className="text-6xl font-bold">{title}</h1>
 
-          <div className="w-full flex items-center justify-between">
-            <div className="w-max flex items-center justify-center gap-4">
-              <Avatar></Avatar>
-              <p>{user.name}</p>
-              <Button
-                variant="outlined"
-                size="small"
-                sx={{ textTransform: "none", whiteSpace: "nowrap" }}
-              >
-                Follow
-              </Button>
-            </div>
-            <p>{user.date}</p>
-          </div>
+          <BlogUserInfo user={user} />
 
           <Divider />
 
