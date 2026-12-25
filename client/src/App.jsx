@@ -8,6 +8,7 @@ import Login from "./components/common/Login";
 import Navbar from "./components/common/Navbar";
 import Profile from "./components/common/Profile";
 import Register from "./components/common/Register";
+import { AuthProvider } from "./context/AuthContext";
 
 function App() {
   return (
