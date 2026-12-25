@@ -1,12 +1,14 @@
-import { Avatar, Button, IconButton } from "@mui/material";
+import { Button, IconButton } from "@mui/material";
 import Editor from "./Editor";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import BookmarkAddIcon from "@mui/icons-material/BookmarkAdd";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SendIcon from "@mui/icons-material/Send";
 import CommentBox from "../Comment/CommentBox";
 import Divider from "@mui/material/Divider";
 import CommentSection from "../Comment/CommentSection";
 import BlogUserInfo from "./BlogUserInfo";
+import { useNavigate } from "react-router";
 
 function Blog() {
   const title =
@@ -539,10 +541,40 @@ function Blog() {
     date: "Dec 05, 2026",
   };
 
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    // If the user opened this blog directly in a new tab (no history), fall back to /browse
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/browse");
+    }
+  };
+
   return (
     <>
       <div className="w-full h-[92vh] flex items-start justify-center overflow-y-scroll scrollbar-thin">
         <div className="w-[80vw] min-h-[50vh] h-max flex flex-col gap-8 p-4">
+          {/* Back Button */}
+          <div>
+            <Button
+              startIcon={<ArrowBackIcon fontSize="small" />}
+              onClick={handleBack}
+              sx={{
+                textTransform: "none",
+                color: "#57534e",
+                paddingLeft: 0,
+                "&:hover": {
+                  backgroundColor: "transparent",
+                  color: "#111827",
+                },
+              }}
+            >
+              Back
+            </Button>
+          </div>
+
           <h1 className="text-6xl font-bold">{title}</h1>
 
           <BlogUserInfo user={user} />

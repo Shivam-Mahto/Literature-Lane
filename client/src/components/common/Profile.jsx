@@ -1,5 +1,7 @@
 import { useState, useRef } from "react";
 import { Avatar, TextField, Button } from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { useNavigate } from "react-router";
 import BookmarkContainer from "./BookmarkContainer";
 
 function Profile() {
@@ -11,6 +13,13 @@ function Profile() {
     bio: "Hi, I'm a software engineer by day, bibliophile by night",
     avatarUrl: "",
   });
+
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    // Clear auth token / user state here later when backend is wired up
+    navigate("/login");
+  };
 
   // Temporary state while editing
   const [draft, setDraft] = useState(profile);
@@ -91,22 +100,41 @@ function Profile() {
             <p className="text-sm text-gray-400">{profile.email}</p>
             <p className="max-w-md text-gray-700">{profile.bio}</p>
 
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={handleEditClick}
-              sx={{
-                mt: 1,
-                textTransform: "none",
-                borderColor: "#d1d5db",
-                color: "#111827",
-                "&:hover": {
-                  borderColor: "#111827",
-                },
-              }}
-            >
-              Edit Profile
-            </Button>
+            <div className="flex items-center justify-center gap-2 mt-1">
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={handleEditClick}
+                sx={{
+                  textTransform: "none",
+                  borderColor: "#d1d5db",
+                  color: "#111827",
+                  "&:hover": {
+                    borderColor: "#111827",
+                  },
+                }}
+              >
+                Edit Profile
+              </Button>
+
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={handleLogout}
+                sx={{
+                  textTransform: "none",
+                  borderColor: "#fecaca",
+                  color: "#dc2626",
+                  "&:hover": {
+                    borderColor: "#dc2626",
+                    backgroundColor: "#fef2f2",
+                  },
+                }}
+              >
+                <LogoutIcon fontSize="small" />
+                &nbsp; Log out
+              </Button>
+            </div>
           </div>
         ) : (
           <form
