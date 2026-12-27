@@ -2,7 +2,6 @@ package com.literaturelane.backend.config;
 
 import com.literaturelane.backend.user.model.User;
 import com.literaturelane.backend.user.repository.UserRepository;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
@@ -27,7 +26,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String token = getJwtFromCookie(request);
+        String token = jwtService.getJwtFromCookie(request);
 
         if(token == null || !jwtService.isTokenValid(token)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -45,17 +44,6 @@ public class AuthInterceptor implements HandlerInterceptor {
         // Attach the user directly to this request
         request.setAttribute("currentUser", user);
         return true;
-    }
-
-    private String getJwtFromCookie(HttpServletRequest request) {
-        if(request.getCookies() == null) { return null; }
-
-        for(Cookie cookie: request.getCookies()) {
-            if("jwt".equalsIgnoreCase(cookie.getName())) {
-                return cookie.getValue();
-            }
-        }
-        return null;
     }
 }
 

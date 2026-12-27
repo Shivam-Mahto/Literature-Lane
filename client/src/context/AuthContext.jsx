@@ -1,23 +1,44 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { getCurrentUser } from "../service/AuthService";
+import { CircularProgress } from "@mui/material";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const isAuthenticated = Boolean(user);
+  const isAuthenticated = Boolean(currentUser);
+
+  useEffect(() => {
+    getCurrentUser()
+      .then((userData) => {
+        if (userData) setCurrentUser(userData);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   const login = (userData) => {
-    setUser(userData);
+    setCurrentUser(userData);
   };
 
   const logout = () => {
-    setUser(null);
+    setCurrentUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
-      {children}
+    <AuthContext.Provider
+      value={{ currentUser, setCurrentUser, isAuthenticated, login, logout }}
+    >
+      {loading ? (
+        <div className="w-full h-screen flex items-center justify-center">
+          <CircularProgress size={32} sx={{ color: "#111827" }} />
+        </div>
+      ) : (
+        children
+      )}
     </AuthContext.Provider>
   );
 }

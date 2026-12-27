@@ -4,7 +4,6 @@ import com.literaturelane.backend.auth.service.AuthService;
 import com.literaturelane.backend.user.dto.LoginRequest;
 import com.literaturelane.backend.user.dto.RegisterRequest;
 import com.literaturelane.backend.user.dto.UserResponse;
-import com.literaturelane.backend.user.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -55,9 +54,14 @@ public class AuthController {
 
     @GetMapping("/getCurrentUser")
     public ResponseEntity<UserResponse> getCurrentUser(HttpServletRequest request) {
-        User user = (User) request.getAttribute("currentUser");
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(UserResponse.from(user));
+        UserResponse user = authService.findUserByRequest(request);
+
+        if (user == null) {
+            // Guest user
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(user);
     }
 
 }

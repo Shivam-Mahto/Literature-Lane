@@ -3,6 +3,8 @@ package com.literaturelane.backend.config;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -51,5 +53,16 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    public String getJwtFromCookie(HttpServletRequest request) {
+        if(request.getCookies() == null) { return null; }
+
+        for(Cookie cookie: request.getCookies()) {
+            if("jwt".equalsIgnoreCase(cookie.getName())) {
+                return cookie.getValue();
+            }
+        }
+        return null;
     }
 }

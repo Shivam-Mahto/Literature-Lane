@@ -1,11 +1,14 @@
 package com.literaturelane.backend.auth.service;
 
 import com.literaturelane.backend.config.JwtService;
+import com.literaturelane.backend.exception.AppException;
 import com.literaturelane.backend.user.dto.LoginRequest;
 import com.literaturelane.backend.user.dto.RegisterRequest;
 import com.literaturelane.backend.user.dto.UserResponse;
 import com.literaturelane.backend.user.model.User;
 import com.literaturelane.backend.user.repository.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,7 +32,7 @@ public class AuthService {
     public UserResponse register(RegisterRequest request) {
 
         if(userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email is already registered");
+            throw new AppException(HttpStatus.BAD_REQUEST, "Email is already registered");
         }
 
         User user = User.builder()
@@ -45,10 +48,27 @@ public class AuthService {
 
     public UserResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+                .orElseThrow(() -> new AppException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
 
         if(!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
+            throw new AppException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+
+        return UserResponse.from(user);
+    }
+
+    public UserResponse findUserByRequest(HttpServletRequest request) {
+        String token = jwtService.getJwtFromCookie(request);
+
+        if (token == null || !jwtService.isTokenValid(token)) {
+            return null;
+        }
+
+        String email = jwtService.extractEmail(token);
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null) {
+            return null;
         }
 
         return UserResponse.from(user);

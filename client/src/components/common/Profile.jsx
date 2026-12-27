@@ -3,9 +3,12 @@ import { Avatar, TextField, Button } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { useNavigate } from "react-router";
 import BookmarkContainer from "./BookmarkContainer";
+import { logoutUser } from "../../service/AuthService";
+import { useAuth } from "../../context/AuthContext";
 
 function Profile() {
   const [isEditing, setIsEditing] = useState(false);
+  const { logout } = useAuth();
 
   const [profile, setProfile] = useState({
     name: "Shivam Mahto",
@@ -16,9 +19,15 @@ function Profile() {
 
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    // Clear auth token / user state here later when backend is wired up
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (err) {
+      console.error("Logout failed: ", err);
+    } finally {
+      logout();
+      navigate("/login");
+    }
   };
 
   // Temporary state while editing

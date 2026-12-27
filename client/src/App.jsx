@@ -9,6 +9,7 @@ import Navbar from "./components/common/Navbar";
 import Profile from "./components/common/Profile";
 import Register from "./components/common/Register";
 import { AuthProvider } from "./context/AuthContext";
+import { GuestRoute, ProtectedRoute } from "./components/common/RouteGuards";
 
 function App() {
   return (
@@ -16,13 +17,23 @@ function App() {
       <AuthProvider>
         <Navbar />
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          {/* Public routes — anyone can visit */}
           <Route path="/browse" element={<Browse />} />
           <Route path="/blog/:id" element={<Blog />} />
-          <Route path="/create" element={<CreateBlog />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+
+          {/* Protected routes — must be logged in */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/create" element={<CreateBlog />} />
+            <Route path="/profile" element={<Profile />} />
+          </Route>
+
+          {/* Guest-only routes — only logged out users can see*/}
+          <Route element={<GuestRoute />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

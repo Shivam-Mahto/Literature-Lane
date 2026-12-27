@@ -17,11 +17,7 @@ function BlogCard({ title, previewText, user, img }) {
             <h1 className="font-semibold text-xl">{title}</h1>
             <p>{previewText}</p>
           </div>
-          <img
-            src={blogImage}
-            alt="Blog Cover"
-            className="w-1/4 h-1/5 bg-red-200"
-          />
+          <img src={blogImage} alt="Blog Cover" className="w-1/4 h-1/5" />
         </div>
         <BlogUserInfo user={user} />
       </div>
